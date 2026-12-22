@@ -26,6 +26,23 @@ WebNav Hub is a sleek, modern, and highly customizable personal navigation dashb
 *   **Google Fonts** (Inter)
 *   **Font Awesome** (pinned version + SRI)
 *   **Web App Manifest + SVG favicon**
+*   **Modern Web Guidance** — guidelines and skills used to audit and modernize this codebase
+
+### Built with Modern Web Guidance
+
+This project has been modernized following [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) — Google Chrome team's collection of guidelines and skills for building modern, reliable, accessible web experiences. The optimization was carried out with its `modern-web-guidance` skill (legacy scan → guide lookup → modernization → rescan):
+
+*   **Baseline-first**: every modern API used here is Baseline Widely Available, or paired with a feature-detected fallback (e.g. `scroll-target-group` / `:target-current` → `IntersectionObserver`; `scroll-state` container queries → top sentinel + `IntersectionObserver`).
+*   **Security**: version-pinned third-party subresources verified with Subresource Integrity (SRI), `crossorigin` and `referrerpolicy`.
+*   **Accessibility**: semantic landmarks (`<search>`, labeled `<nav>`), skip link, visible focus rings, `role="status"` result announcements, `aria-current`, reduced-motion support and `forced-colors` fallbacks.
+*   **Performance & UX**: `<template>` cloning with `DocumentFragment`, `ResizeObserver` for sticky-header-aware scroll padding, `@starting-style` entry transitions, container queries, `text-wrap`, themable scrollbars.
+*   **Verification**: `npx -y modern-web-guidance@latest legacy-scan . --json` reports **0 findings**.
+
+You can re-run the audit at any time:
+
+```bash
+npx -y modern-web-guidance@latest legacy-scan . --json
+```
 
 ### Project Structure
 
@@ -102,6 +119,23 @@ WebNav Hub 是一个设计简洁、现代化且高度可定制的个人导航仪
 *   **Google Fonts**（Inter 字体）
 *   **Font Awesome**（固定版本 + SRI）
 *   **Web App Manifest + SVG favicon**
+*   **Modern Web Guidance** —— 用于审计与现代化本项目的指南和 skills
+
+### 基于 Modern Web Guidance 构建
+
+本项目遵循 [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance)（Google Chrome 团队推出的现代 Web 开发指南与 skills）完成现代化改造，并使用其 `modern-web-guidance` skill 走完「legacy-scan 扫描 → 指南检索 → 现代化改造 → 复扫」流程：
+
+*   **Baseline 优先**：所用现代 API 均为 Baseline 广泛可用特性，或配有特性检测回退（例如 `scroll-target-group` / `:target-current` → `IntersectionObserver`；`scroll-state` 容器查询 → 顶部哨兵 + `IntersectionObserver`）。
+*   **安全**：固定版本的第三方子资源均通过子资源完整性（SRI）、`crossorigin` 与 `referrerpolicy` 校验。
+*   **无障碍**：语义化地标（`<search>`、带标签的 `<nav>`）、跳转链接、清晰的焦点环、`role="status"` 结果播报、`aria-current`、减少动效与 `forced-colors` 强制颜色模式适配。
+*   **性能与体验**：`<template>` + `DocumentFragment` 渲染、`ResizeObserver` 同步吸顶导航高度、`@starting-style` 入场过渡、容器查询、`text-wrap`、可主题化的滚动条。
+*   **校验结果**：`npx -y modern-web-guidance@latest legacy-scan . --json` 扫描为 **0 条发现**。
+
+随时可以重新运行审计：
+
+```bash
+npx -y modern-web-guidance@latest legacy-scan . --json
+```
 
 ### 项目结构
 
