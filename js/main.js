@@ -249,7 +249,16 @@
     });
   }
 
+  /* ---------------------------------------------------------------------
+     版权年份：随当前年份自动更新
+     --------------------------------------------------------------------- */
+  function updateCopyrightYear() {
+    const yearEl = document.getElementById("copyright-year");
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  }
+
   renderNavigation(linkData);
+  updateCopyrightYear();
   watchNavHeight();
   setupScrollSpy();
   setupSearch();
