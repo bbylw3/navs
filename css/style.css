@@ -1,8 +1,9 @@
 /* ==========================================================================
    WebNav Hub — 现代化样式
    参考 GoogleChrome/modern-web-guidance：
-   cascade layers · oklch + light-dark() · 原生嵌套 · :has() · :target-current
-   scroll-state 容器查询 · 容器查询 · @starting-style · text-wrap · 滚动条主题化
+   cascade layers · 原生嵌套 · :has() · :target-current · scroll-state 容器查询
+   容器查询 · @starting-style · text-wrap · 滚动条主题化
+   配色保持原设计的深色主题（#0d0d0d / #1a1a1a / #ff9000），不随系统浅色模式改变
    ========================================================================== */
 
 @layer reset, base, layout, components, utilities;
@@ -39,28 +40,25 @@
    -------------------------------------------------------------------------- */
 @layer base {
   :root {
-    /* 跟随系统的浅色 / 深色配色；深色沿用原设计的 #0d0d0d / #1a1a1a / #ff9000 */
-    color-scheme: light dark;
+    /* 固定为原设计的深色配色（保持与改版前一致，不添加浅色主题） */
+    color-scheme: dark;
 
-    --color-bg: light-dark(oklch(98.1% 0.011 76.6), oklch(15.9% 0 0));
-    --color-header-bg: light-dark(oklch(95.5% 0.026 78), oklch(0% 0 0));
-    --color-footer-bg: light-dark(oklch(93.7% 0.019 80.1), oklch(0% 0 0));
-    --color-surface: light-dark(oklch(99.4% 0.006 84.6), oklch(21.8% 0 0));
-    --color-text: light-dark(oklch(21.6% 0.006 56), oklch(100% 0 0));
-    --color-text-muted: light-dark(oklch(50.2% 0.018 67.4), oklch(76.7% 0 0));
-    /* --color-accent 用于文字 / 图标（浅色下加深以保证 ≥ 4.5:1 对比度） */
-    --color-accent: light-dark(oklch(55.5% 0.146 49), oklch(75.7% 0.177 60.2));
-    /* --color-accent-fill 用于强调色填充块（胶囊按钮等） */
-    --color-accent-fill: oklch(75.7% 0.177 60.2);
-    --color-accent-hover: color-mix(in oklab, var(--color-accent-fill), black 12%);
-    --color-on-accent: oklch(18.7% 0.038 89.1);
-    --color-border: light-dark(oklch(30% 0.02 60 / 0.14), oklch(100% 0 0 / 0.1));
-    --color-border-accent: color-mix(in oklab, var(--color-accent) 55%, transparent);
-    --color-shadow: light-dark(oklch(40% 0.03 60 / 0.18), oklch(0% 0 0 / 0.55));
-    --color-hover: light-dark(oklch(30% 0.02 60 / 0.08), oklch(100% 0 0 / 0.09));
+    --color-bg: #0d0d0d;
+    --color-header-bg: #000;
+    --color-footer-bg: #000;
+    --color-surface: #1a1a1a;
+    --color-text: #fff;
+    --color-text-muted: #ccc;
+    /* --color-accent：原主色 #ff9000，用于文字 / 图标 / 边框 */
+    --color-accent: #ff9000;
+    /* --color-accent-fill：强调色填充块（胶囊按钮、回顶按钮等） */
+    --color-accent-fill: #ff9000;
+    --color-on-accent: #000;
+    --color-shadow: rgba(0, 0, 0, 0.5);
+    --color-shadow-hover: rgba(0, 0, 0, 0.3);
     --color-focus: var(--color-accent);
-    --color-scrollbar-thumb: light-dark(oklch(60.3% 0.023 72), oklch(52.8% 0 0));
-    --color-scrollbar-track: light-dark(oklch(93.4% 0.018 78.2), oklch(21.8% 0 0));
+    --color-scrollbar-thumb: #6b6b6b;
+    --color-scrollbar-track: #1a1a1a;
 
     --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC",
       "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -72,13 +70,12 @@
     scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
   }
 
-  /* 高对比度偏好：加强边框、次要文字与滚动条 */
+  /* 高对比度偏好：加强次要文字与滚动条 */
   @media (prefers-contrast: more) {
     :root {
-      --color-border: light-dark(oklch(20% 0.02 60 / 0.6), oklch(100% 0 0 / 0.5));
-      --color-text-muted: light-dark(oklch(35% 0.02 67), oklch(90% 0 0));
-      --color-scrollbar-thumb: light-dark(oklch(20% 0 0), oklch(92% 0 0));
-      --color-scrollbar-track: light-dark(oklch(100% 0 0), oklch(8% 0 0));
+      --color-text-muted: #f2f2f2;
+      --color-scrollbar-thumb: #fff;
+      --color-scrollbar-track: #000;
     }
   }
 
@@ -250,8 +247,9 @@
     inset-block-start: 0;
     z-index: 100;
     background-color: var(--color-surface);
-    border-block-end: 1px solid var(--color-border);
-    /* 作为 scroll-state 查询容器：吸顶时给列表加投影（state-aware-sticky-headers） */
+    /* 沿用原版导航栏投影 */
+    box-shadow: 0 2px 10px var(--color-shadow);
+    /* 作为 scroll-state 查询容器：吸顶时给列表加强投影（state-aware-sticky-headers） */
     container-type: scroll-state;
     container-name: category-nav;
   }
@@ -274,7 +272,7 @@
   /* 仅当导航真正吸顶时才加强投影 */
   @container category-nav scroll-state(stuck: top) {
     .nav-list {
-      box-shadow: 0 10px 24px -12px var(--color-shadow);
+      box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.65);
     }
   }
 
@@ -292,12 +290,10 @@
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
+  /* 悬停态与原设计一致：主色底 + 黑色文字 */
   .nav-link:hover {
-    background-color: var(--color-hover);
-  }
-
-  .nav-link:active {
-    background-color: color-mix(in oklab, var(--color-hover), var(--color-accent) 25%);
+    background-color: var(--color-accent-fill);
+    color: var(--color-on-accent);
   }
 
   /* 当前分类：背景 + 下划线 + 文字反色（不单靠颜色区分）。
@@ -401,33 +397,31 @@
     gap: 0.7rem;
     min-block-size: 6.5rem;
     padding: 1.25rem 0.75rem;
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     corner-shape: squircle;
     background-color: var(--color-surface);
     text-align: center;
     cursor: pointer;
-    transition: box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease;
+    transition: box-shadow 0.25s ease, background-color 0.2s ease;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .link-card {
-      transition: box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease,
+      transition: box-shadow 0.25s ease, background-color 0.2s ease,
         translate 0.25s ease, scale 0.2s ease;
     }
   }
 
   @media (hover: hover) {
     .link-card:hover {
-      border-color: var(--color-border-accent);
-      box-shadow: 0 10px 22px -10px var(--color-shadow);
+      box-shadow: 0 8px 20px var(--color-shadow-hover);
     }
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .link-card:hover {
-      translate: 0 -4px;
-      scale: 1.02;
+      translate: 0 -5px;
+      scale: 1.03;
     }
 
     .link-card:has(a:active) {
@@ -435,7 +429,7 @@
     }
 
     .link-card:hover .link-icon {
-      scale: 1.15;
+      scale: 1.2;
     }
   }
 
@@ -443,7 +437,6 @@
   .link-card:has(a:focus-visible) {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
-    border-color: var(--color-border-accent);
   }
 
   .link-icon {
@@ -553,10 +546,6 @@
       background-color 0.2s ease, scale 0.15s ease;
   }
 
-  .back-to-top:hover {
-    background-color: var(--color-accent-hover);
-  }
-
   .back-to-top:active {
     scale: 0.94;
   }
@@ -605,7 +594,7 @@
   /* ---------- 强制颜色模式（Windows 高对比度） ---------- */
   @media (forced-colors: active) {
     .link-card {
-      border-color: CanvasText;
+      border: 1px solid CanvasText;
     }
 
     .link-card:hover {
