@@ -296,14 +296,11 @@
     color: var(--color-on-accent);
   }
 
-  /* 当前分类：背景 + 下划线 + 文字反色（不单靠颜色区分）。
+  /* 当前分类：原设计的“主色胶囊底 + 黑色文字”，不加下划线（避免出现黑色横条）。
      :is() 是宽容选择器列表：不支持 :target-current 的浏览器仍会命中 JS 回退的 .target-current */
   .nav-link:is(:target-current, .target-current) {
     background-color: var(--color-accent-fill);
     color: var(--color-on-accent);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
   }
 
   @media (pointer: coarse) {
