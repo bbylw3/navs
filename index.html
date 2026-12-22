@@ -2,40 +2,97 @@
 <html lang="zh-CN">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebNav Hub</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7ebd9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="WebNav Hub — 分类整理常用 AI 搜索、社交媒体、实用工具、云存储、邮箱与科技资讯网址的个人导航页。">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!-- 让支持的操作系统级文字缩放生效：配合下方不覆盖根字号使用 -->
+  <meta name="text-scale" content="scale">
+  <title>WebNav Hub · 个人网址导航</title>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="assets/manifest.json">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+  <!-- 版本固定的第三方样式：使用 SRI + CORS + no-referrer 校验完整性 -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 
-<body>
-  <header>
-    <h1>WebNav Hub</h1>
-    <div class="search-container">
-      <input type="text" id="search-input" placeholder="搜索...">
-    </div>
+<body id="top">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="scroll-sentinel" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <h1 class="site-title">WebNav Hub</h1>
+    <search class="search">
+      <label class="visually-hidden" for="search-input">搜索站点</label>
+      <input type="search" id="search-input" name="q" placeholder="搜索站点…" autocomplete="off"
+        spellcheck="false" enterkeyhint="search" aria-describedby="search-hint">
+      <p id="search-hint" class="visually-hidden">输入关键词即可按名称即时筛选下方网址</p>
+    </search>
+    <p id="search-status" class="visually-hidden" role="status"></p>
   </header>
-  <nav>
-    <ul>
-    </ul>
+
+  <nav id="category-nav" class="category-nav" aria-label="站点分类">
+    <ul class="nav-list"></ul>
   </nav>
-  <main>
+
+  <main id="main" class="site-main" tabindex="-1">
+    <p id="empty-state" class="empty-state" hidden>没有找到匹配的网址，换个关键词试试。</p>
   </main>
-  <a id="back-to-top" href="#"><i class="fa-solid fa-arrow-up"></i></a>
-  <footer>
+
+  <a id="back-to-top" class="back-to-top" href="#top" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+  </a>
+
+  <footer class="site-footer">
     <p>© 2023 WebNav Hub. 保留所有权利。</p>
-    <nav>
+    <nav aria-label="页脚">
       <a href="#">隐私政策</a>
       <a href="#">使用条款</a>
       <a href="#">联系我们</a>
     </nav>
   </footer>
-  <script src="js/data.js"></script>
-  <script src="js/main.js"></script>
+
+  <noscript>
+    <p class="noscript">此页面需要启用 JavaScript 才能加载网址列表。</p>
+  </noscript>
+
+  <!-- 模板仅由 js/main.js 克隆使用：占位内容会在渲染时被数据替换 -->
+  <template id="nav-item-template">
+    <li><a class="nav-link" href="#">分类</a></li>
+  </template>
+
+  <template id="category-template">
+    <section class="category" tabindex="-1">
+      <h2 class="category-title">分类</h2>
+      <ul class="link-grid"></ul>
+    </section>
+  </template>
+
+  <template id="link-template">
+    <li class="link-item">
+      <article class="link-card">
+        <i class="link-icon" aria-hidden="true"></i>
+        <h3 class="link-name"><a href="#" target="_blank" rel="noopener">链接</a></h3>
+      </article>
+    </li>
+  </template>
 </body>
 
 </html>

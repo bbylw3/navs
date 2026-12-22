@@ -1,276 +1,647 @@
+/* ==========================================================================
+   WebNav Hub — 现代化样式
+   参考 GoogleChrome/modern-web-guidance：
+   cascade layers · oklch + light-dark() · 原生嵌套 · :has() · :target-current
+   scroll-state 容器查询 · 容器查询 · @starting-style · text-wrap · 滚动条主题化
+   ========================================================================== */
 
-:root {
-  --primary-color: #ff9000;
-  --bg-color: #0d0d0d;
-  --card-bg-color: #1a1a1a;
-  --text-color: #fff;
-  --font-family: 'Inter', sans-serif;
+@layer reset, base, layout, components, utilities;
+
+/* --------------------------------------------------------------------------
+   1. Reset（只作用于具体元素，不用全局 `*` 重置）
+   -------------------------------------------------------------------------- */
+@layer reset {
+  :where(body, h1, h2, h3, p, ul) {
+    margin: 0;
+  }
+
+  :where(ul) {
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(input) {
+    font: inherit;
+    color: inherit;
+  }
+
+  :where(.site-main, #search-input) {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 }
 
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
+/* --------------------------------------------------------------------------
+   2. 设计令牌与基础样式
+   -------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    /* 跟随系统的浅色 / 深色配色；深色沿用原设计的 #0d0d0d / #1a1a1a / #ff9000 */
+    color-scheme: light dark;
+
+    --color-bg: light-dark(oklch(98.1% 0.011 76.6), oklch(15.9% 0 0));
+    --color-header-bg: light-dark(oklch(95.5% 0.026 78), oklch(0% 0 0));
+    --color-footer-bg: light-dark(oklch(93.7% 0.019 80.1), oklch(0% 0 0));
+    --color-surface: light-dark(oklch(99.4% 0.006 84.6), oklch(21.8% 0 0));
+    --color-text: light-dark(oklch(21.6% 0.006 56), oklch(100% 0 0));
+    --color-text-muted: light-dark(oklch(50.2% 0.018 67.4), oklch(76.7% 0 0));
+    /* --color-accent 用于文字 / 图标（浅色下加深以保证 ≥ 4.5:1 对比度） */
+    --color-accent: light-dark(oklch(55.5% 0.146 49), oklch(75.7% 0.177 60.2));
+    /* --color-accent-fill 用于强调色填充块（胶囊按钮等） */
+    --color-accent-fill: oklch(75.7% 0.177 60.2);
+    --color-accent-hover: color-mix(in oklab, var(--color-accent-fill), black 12%);
+    --color-on-accent: oklch(18.7% 0.038 89.1);
+    --color-border: light-dark(oklch(30% 0.02 60 / 0.14), oklch(100% 0 0 / 0.1));
+    --color-border-accent: color-mix(in oklab, var(--color-accent) 55%, transparent);
+    --color-shadow: light-dark(oklch(40% 0.03 60 / 0.18), oklch(0% 0 0 / 0.55));
+    --color-hover: light-dark(oklch(30% 0.02 60 / 0.08), oklch(100% 0 0 / 0.09));
+    --color-focus: var(--color-accent);
+    --color-scrollbar-thumb: light-dark(oklch(60.3% 0.023 72), oklch(52.8% 0 0));
+    --color-scrollbar-track: light-dark(oklch(93.4% 0.018 78.2), oklch(21.8% 0 0));
+
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --content-max: 75rem;
+    --radius-card: 0.75rem;
+    --radius-pill: 999px;
+
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+  }
+
+  /* 高对比度偏好：加强边框、次要文字与滚动条 */
+  @media (prefers-contrast: more) {
+    :root {
+      --color-border: light-dark(oklch(20% 0.02 60 / 0.6), oklch(100% 0 0 / 0.5));
+      --color-text-muted: light-dark(oklch(35% 0.02 67), oklch(90% 0 0));
+      --color-scrollbar-thumb: light-dark(oklch(20% 0 0), oklch(92% 0 0));
+      --color-scrollbar-track: light-dark(oklch(100% 0 0), oklch(8% 0 0));
+    }
+  }
+
+  html {
+    /* 注意：不要设置根字号（font-size），否则会阻断 <meta name="text-scale"> 的 OS 文字缩放 */
+    scrollbar-gutter: stable;
+    /* 吸顶分类导航会遮住锚点目标，预留其高度（由 JS 用 ResizeObserver 实时写入 --nav-height） */
+    scroll-padding-block-start: calc(var(--nav-height, 4.5rem) + 0.75rem);
+    /* 让页面滚动容器支持 scroll-state 查询（“回到顶部”按钮的显隐，原生实现） */
+    container-type: scroll-state;
+    container-name: page;
+  }
+
+  /* 仅在用户未要求减少动效时启用平滑滚动 */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* 旧版 WebKit 滚动条回退（不支持 scrollbar-color 的浏览器） */
+  @supports not (scrollbar-color: auto) {
+    html::-webkit-scrollbar {
+      inline-size: 12px;
+      block-size: 12px;
+    }
+
+    html::-webkit-scrollbar-thumb {
+      background: var(--color-scrollbar-thumb);
+    }
+
+    html::-webkit-scrollbar-track {
+      background: var(--color-scrollbar-track);
+    }
+  }
+
+  body {
+    min-block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    /* 网页字体加载 / 回退时按 x-height 归一化，避免文字跳动 */
+    font-size-adjust: from-font;
+    text-align: start;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-fill);
+    color: var(--color-on-accent);
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
 }
 
-body {
-  font-family: var(--font-family);
-  margin: 0;
-  padding: 0;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  line-height: 1.6;
+/* --------------------------------------------------------------------------
+   3. 页面骨架布局
+   -------------------------------------------------------------------------- */
+@layer layout {
+  .site-header {
+    background-color: var(--color-header-bg);
+    padding-block: 2.25rem 1.5rem;
+    padding-inline: 1rem;
+    text-align: center;
+  }
+
+  .site-main {
+    flex: 1;
+    inline-size: 100%;
+    max-inline-size: var(--content-max);
+    margin-inline: auto;
+    padding-block: 1.75rem 3rem;
+    padding-inline: 1rem;
+    /* 让分类网格按“内容区自身宽度”响应，而不是视口宽度 */
+    container-type: inline-size;
+    container-name: content;
+  }
+
+  .site-footer {
+    background-color: var(--color-footer-bg);
+    color: var(--color-text-muted);
+    text-align: center;
+    padding-block: 1.5rem;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+  }
 }
 
-header {
-  background-color: #000;
-  padding: 1.5rem 1rem;
-  text-align: center;
-}
+/* --------------------------------------------------------------------------
+   4. 组件
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* ---------- 跳转链接 ---------- */
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 999;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-accent-fill);
+    color: var(--color-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    translate: 0 -200%;
+    transition: translate 0.2s ease;
+  }
 
-header h1 {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--primary-color);
-  margin: 0 0 1rem 0;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-}
+  .skip-link:focus-visible {
+    translate: 0 0;
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
-.search-container {
-  margin-top: 1rem;
-}
+  @media (prefers-reduced-motion: reduce) {
+    .skip-link {
+      transition: none;
+    }
+  }
 
-#search-input {
-  width: 100%;
-  max-width: 400px;
-  padding: 0.8rem 1rem;
-  border: 2px solid var(--primary-color);
-  border-radius: 1.5rem;
-  background-color: var(--card-bg-color);
-  color: var(--text-color);
-  font-size: 1rem;
-  font-family: var(--font-family);
-  transition: all 0.3s ease;
-}
+  /* ---------- 页头与搜索 ---------- */
+  .site-title {
+    margin-block-end: 1rem;
+    color: var(--color-accent);
+    font-size: clamp(1.85rem, 1.3rem + 2.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
 
-#search-input:focus {
-  outline: none;
-  box-shadow: 0 0 10px var(--primary-color);
-}
+  .search {
+    display: flex;
+    justify-content: center;
+  }
 
-nav {
-  background-color: var(--card-bg-color);
-  padding: 0.8rem;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-}
+  #search-input {
+    inline-size: min(100%, 26rem);
+    padding-block: 0.7rem;
+    padding-inline: 1.25rem;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    line-height: 1.4;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
 
-nav ul {
-  list-style-type: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-nav li {
-  margin: 0.5rem;
-}
-
-nav a {
-  color: var(--text-color);
-  text-decoration: none;
-  font-size: 1rem;
-  font-weight: 500;
-  padding: 0.6rem 1rem;
-  border-radius: 1.5rem;
-  transition: background-color 0.3s, color 0.3s, transform 0.2s;
-}
-
-nav a:hover,
-nav a.active {
-  background-color: var(--primary-color);
-  color: #000;
-  transform: scale(1.05);
-}
-
-main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
-.category-title {
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin: 3rem 0 1.5rem;
-  color: var(--primary-color);
-  border-left: 5px solid var(--primary-color);
-  padding-left: 1rem;
-  text-transform: uppercase;
-}
-
-.link-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 3rem;
-}
-
-.link-card {
-  background-color: var(--card-bg-color);
-  border-radius: 12px;
-  padding: 1.5rem 1rem;
-  text-align: center;
-  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100px;
-  position: relative;
-  overflow: hidden;
-  animation: fadeIn 0.5s ease-in-out forwards;
-  opacity: 0;
-  transform: translateY(20px);
-}
-
-@keyframes fadeIn {
-  to {
+  #search-input::placeholder {
+    color: var(--color-text-muted);
     opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.link-card a {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  text-decoration: none;
-  z-index: 12;
-  display: block;
-}
-
-.link-card:hover {
-  transform: translateY(-5px) scale(1.03);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-}
-
-.link-card i {
-  font-size: 2.2rem;
-  margin-bottom: 1rem;
-  color: var(--primary-color);
-  transition: transform 0.3s ease;
-  position: relative;
-  z-index: 11;
-}
-
-.link-card:hover i {
-  transform: scale(1.2);
-}
-
-.link-card h3 {
-  font-size: 1rem;
-  margin: 0;
-  color: var(--text-color);
-  line-height: 1.4;
-  font-weight: 500;
-  max-width: 100%;
-  height: 2.8em;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  text-overflow: ellipsis;
-  white-space: normal;
-  padding: 0 0.5rem;
-  position: relative;
-  z-index: 11;
-}
-
-footer {
-  background-color: #000;
-  color: #ccc;
-  text-align: center;
-  padding: 1.5rem 1rem;
-  font-size: 0.8rem;
-}
-
-footer nav {
-  margin-top: 0.8rem;
-  background-color: transparent;
-}
-
-footer nav a {
-  color: #ccc;
-  margin: 0 0.8rem;
-  font-size: 0.8rem;
-  transition: color 0.3s;
-}
-
-footer nav a:hover {
-  color: var(--primary-color);
-}
-
-#back-to-top {
-  position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  background-color: var(--primary-color);
-  color: #000;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-  text-decoration: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(100%);
-  transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
-}
-
-#back-to-top.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-@media (max-width: 768px) {
-  html {
-    font-size: 15px;
   }
 
-  header h1 {
-    font-size: 2rem;
+  #search-input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  /* ---------- 吸顶分类导航（滚动时高亮当前分类） ---------- */
+  .category-nav {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 100;
+    background-color: var(--color-surface);
+    border-block-end: 1px solid var(--color-border);
+    /* 作为 scroll-state 查询容器：吸顶时给列表加投影（state-aware-sticky-headers） */
+    container-type: scroll-state;
+    container-name: category-nav;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
+    max-inline-size: var(--content-max);
+    margin-inline: auto;
+    padding-block: 0.6rem;
+    padding-inline: 1rem;
+    /* scrollspy：让浏览器原生跟踪每个锚点链接对应的可见分区（scrollspy 指南） */
+    scroll-target-group: auto;
+    transition: box-shadow 0.25s ease;
+  }
+
+  /* 仅当导航真正吸顶时才加强投影 */
+  @container category-nav scroll-state(stuck: top) {
+    .nav-list {
+      box-shadow: 0 10px 24px -12px var(--color-shadow);
+    }
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0.4rem;
+    padding-inline: 0.95rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .nav-link:hover {
+    background-color: var(--color-hover);
+  }
+
+  .nav-link:active {
+    background-color: color-mix(in oklab, var(--color-hover), var(--color-accent) 25%);
+  }
+
+  /* 当前分类：背景 + 下划线 + 文字反色（不单靠颜色区分）。
+     :is() 是宽容选择器列表：不支持 :target-current 的浏览器仍会命中 JS 回退的 .target-current */
+  .nav-link:is(:target-current, .target-current) {
+    background-color: var(--color-accent-fill);
+    color: var(--color-on-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (pointer: coarse) {
+    .nav-link {
+      padding-block: 0.55rem;
+    }
+  }
+
+  /* ---------- 分类与卡片网格 ---------- */
+  /* 锚点目标与吸顶导航的间距统一由 html 的 scroll-padding-block-start 预留 */
+
+  /* 锚点跳转后由脚本/浏览器聚焦分区，不给整个分区画焦点框 */
+  .category:focus {
+    outline: none;
+  }
+
+  .category-title {
+    margin-block: 2.5rem 1.25rem;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 5px solid var(--color-accent);
+    color: var(--color-accent);
+    font-size: clamp(1.45rem, 1.25rem + 0.9vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .category:first-of-type .category-title {
+    margin-block-start: 0.5rem;
   }
 
   .link-grid {
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    gap: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: 1.25rem;
+    gap: clamp(0.8rem, 1.1cqi + 0.55rem, 1.5rem);
+  }
+
+  /* 以内容区自身宽度（而非视口）驱动响应式列宽 */
+  @container content (inline-size < 48rem) {
+    .link-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+    }
+  }
+
+  @container content (inline-size < 30rem) {
+    .link-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+      gap: 0.85rem;
+    }
+
+    .link-card {
+      min-block-size: 5.5rem;
+      gap: 0.45rem;
+      padding: 0.9rem 0.5rem;
+    }
+
+    .link-icon {
+      font-size: 1.75rem;
+    }
+  }
+
+  /* ---------- 链接卡片 ---------- */
+  .link-item {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  /* 卡片插入 / 重新显现时淡入上移（@starting-style，无需 JS 定时器） */
+  @media (prefers-reduced-motion: no-preference) {
+    .link-item {
+      transition: opacity 0.35s ease, translate 0.3s ease;
+    }
+
+    @starting-style {
+      .link-item {
+        opacity: 0;
+        translate: 0 0.75rem;
+      }
+    }
+  }
+
+  .link-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-block-size: 6.5rem;
+    padding: 1.25rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    background-color: var(--color-surface);
+    text-align: center;
+    cursor: pointer;
+    transition: box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .link-card {
+      transition: box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease,
+        translate 0.25s ease, scale 0.2s ease;
+    }
+  }
+
+  @media (hover: hover) {
+    .link-card:hover {
+      border-color: var(--color-border-accent);
+      box-shadow: 0 10px 22px -10px var(--color-shadow);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .link-card:hover {
+      translate: 0 -4px;
+      scale: 1.02;
+    }
+
+    .link-card:has(a:active) {
+      scale: 0.98;
+    }
+
+    .link-card:hover .link-icon {
+      scale: 1.15;
+    }
+  }
+
+  /* 焦点环画在整张卡片上（而不是被拉伸的文字链接上） */
+  .link-card:has(a:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+    border-color: var(--color-border-accent);
+  }
+
+  .link-icon {
+    color: var(--color-accent);
+    font-size: 2.1rem;
+    line-height: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .link-icon {
+      transition: scale 0.25s ease;
+    }
+  }
+
+  .link-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: clip;
+    inline-size: 100%;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .link-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* 拉伸链接：::after 覆盖整张卡片，点击卡片任意位置都等于点击链接 */
+  .link-name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+  }
+
+  .link-name a:focus-visible {
+    outline: none;
+  }
+
+  /* ---------- 搜索无结果提示 ---------- */
+  .empty-state {
+    padding-block: 3rem 1rem;
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 页脚 ---------- */
+  .site-footer p {
+    text-wrap: pretty;
+  }
+
+  .site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.2rem;
+    margin-block-start: 0.6rem;
+  }
+
+  .site-footer a {
+    color: var(--color-text-muted);
+    text-underline-offset: 0.2em;
+    transition: color 0.2s ease;
+  }
+
+  .site-footer a:hover {
+    color: var(--color-accent);
+  }
+
+  /* ---------- 回到顶部（滚动位置感知，CSS 原生实现） ---------- */
+  .scroll-sentinel {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .back-to-top {
+    position: fixed;
+    inset-block-end: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem));
+    inset-inline-end: max(1.5rem, calc(env(safe-area-inset-right, 0px) + 1rem));
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 50%;
+    background-color: var(--color-accent-fill);
+    color: var(--color-on-accent);
+    font-size: 1.25rem;
+    text-decoration: none;
+    box-shadow: 0 4px 14px var(--color-shadow);
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1rem;
+    transition: opacity 0.25s ease, translate 0.25s ease, visibility 0.25s,
+      background-color 0.2s ease, scale 0.15s ease;
+  }
+
+  .back-to-top:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .back-to-top:active {
+    scale: 0.94;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+      translate: none;
+      transition: opacity 0.15s ease, visibility 0.15s, background-color 0.2s ease;
+    }
+  }
+
+  /* 键盘焦点时保持可见，避免按钮在顶部被隐藏后焦点丢失 */
+  .back-to-top:focus-visible {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  /* 原生方案：页面能向上滚动（说明已向下滚动）时显示按钮 */
+  @container page scroll-state(scrollable: top) {
+    .back-to-top {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* 回退方案：不支持 scroll-state 查询的浏览器由 JS 切换 .is-scrolled */
+  @supports not (container-type: scroll-state) {
+    .is-scrolled .back-to-top {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  .noscript {
+    padding: 0.75rem 1rem;
+    background-color: var(--color-accent-fill);
+    color: var(--color-on-accent);
+    text-align: center;
+  }
+
+  /* ---------- 强制颜色模式（Windows 高对比度） ---------- */
+  @media (forced-colors: active) {
+    .link-card {
+      border-color: CanvasText;
+    }
+
+    .link-card:hover {
+      border-color: Highlight;
+    }
+
+    .nav-link:is(:target-current, .target-current) {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .back-to-top,
+    .skip-link {
+      border: 1px solid ButtonText;
+    }
+
+    :where(.link-card:has(a:focus-visible), .nav-link, .skip-link, #search-input, .back-to-top):focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
 
-@media (max-width: 480px) {
-  html {
-    font-size: 14px;
-  }
-
-  header h1 {
-    font-size: 1.8rem;
-  }
-
-  .link-grid {
-    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-    gap: 0.8rem;
+/* --------------------------------------------------------------------------
+   5. 工具类
+   -------------------------------------------------------------------------- */
+@layer utilities {
+  /* 仅供读屏器读取、视觉隐藏（获得焦点时恢复可见） */
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
   }
 }

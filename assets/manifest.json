@@ -1,0 +1,19 @@
+{
+  "name": "WebNav Hub · 个人网址导航",
+  "short_name": "WebNav Hub",
+  "description": "分类整理常用 AI 搜索、社交媒体、实用工具、云存储、邮箱与科技资讯网址的个人导航页。",
+  "lang": "zh-CN",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#ff9000",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

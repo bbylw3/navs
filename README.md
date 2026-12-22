@@ -9,20 +9,23 @@ WebNav Hub is a sleek, modern, and highly customizable personal navigation dashb
 ### Features
 
 *   **Dynamic Content**: Links and categories are loaded dynamically from a simple JavaScript data file (`js/data.js`).
-*   **Modern & Responsive UI**: A clean, dark-themed interface that looks great on desktops, tablets, and mobile devices.
-*   **Live Search**: Instantly find any link with the real-time search functionality.
-*   **Smooth Animations**: Subtle animations and transitions for a better user experience.
-*   **Back to Top Button**: Easily navigate back to the top of the page.
+*   **Modern & Responsive UI**: A clean interface that follows the system light/dark color scheme, with a card grid driven by CSS container queries.
+*   **Live Search**: Instantly find any link with real-time filtering, plus a screen-reader announcement of the result count.
+*   **Smooth Animations**: Subtle transitions built with `@starting-style` and modern CSS — automatically disabled when the user prefers reduced motion.
+*   **Scrollspy Navigation**: The sticky category bar highlights the section you are currently reading (native `scroll-target-group` + `:target-current`, with an `IntersectionObserver` fallback).
+*   **Back to Top Button**: Appears automatically after scrolling and returns you to the top.
+*   **Accessible**: Skip link, semantic landmarks (`<search>`, labeled `<nav>`), visible keyboard focus rings, `aria-current`, decorative icons hidden from assistive tech, and WCAG AA color contrast in both themes.
 *   **Easy Customization**: No need to touch the HTML. Simply edit the `js/data.js` file to add or manage your links.
-*   **Font Awesome Icons**: Utilizes Font Awesome for a wide range of high-quality icons.
+*   **Font Awesome Icons**: Utilizes Font Awesome for a wide range of high-quality icons, verified with Subresource Integrity (SRI).
 
 ### Technologies Used
 
-*   **HTML5**
-*   **CSS3** (with CSS Variables for easy theming)
-*   **Vanilla JavaScript** (No frameworks or libraries needed)
+*   **HTML5** (semantic landmarks, `<template>`, `<search>`, `hidden`)
+*   **Modern CSS** (`@layer`, CSS nesting, `oklch()` + `light-dark()`, container queries & container query units, scroll-state queries, `@starting-style`, `:has()`, `:target-current`, `text-wrap`)
+*   **Vanilla JavaScript** (No frameworks or libraries needed — `<template>` cloning, `DocumentFragment`, `ResizeObserver`, `IntersectionObserver`, native `scrollend`)
 *   **Google Fonts** (Inter)
-*   **Font Awesome**
+*   **Font Awesome** (pinned version + SRI)
+*   **Web App Manifest + SVG favicon**
 
 ### Project Structure
 
@@ -82,20 +85,23 @@ WebNav Hub 是一个设计简洁、现代化且高度可定制的个人导航仪
 ### 功能特性
 
 *   **动态内容**：所有链接和分类都从一个简单的 JavaScript 数据文件 (`js/data.js`) 中动态加载。
-*   **现代化响应式界面**：干净的暗色主题界面，在桌面、平板和移动设备上均有出色表现。
-*   **实时搜索**：通过实时搜索功能，即时找到任何链接。
-*   **平滑动画**：精妙的动画和过渡效果，提供更佳的用户体验。
-*   **返回顶部按钮**：轻松返回页面顶部。
+*   **现代化响应式界面**：跟随系统的浅色 / 深色配色，卡片网格由 CSS 容器查询驱动。
+*   **实时搜索**：通过实时过滤即时找到任何链接，并向读屏器播报匹配结果数量。
+*   **平滑动画**：使用 `@starting-style` 与现代 CSS 实现细腻过渡；当用户开启“减少动态效果”时自动停用。
+*   **滚动导航高亮**：吸顶分类栏会高亮当前阅读的分区（原生 `scroll-target-group` + `:target-current`，不支持时回退到 `IntersectionObserver`）。
+*   **返回顶部按钮**：向下滚动后自动出现，点击即可平滑回到顶部。
+*   **无障碍友好**：跳转链接、语义化地标（`<search>`、带标签的 `<nav>`）、清晰的键盘焦点环、`aria-current`、装饰性图标对辅助技术隐藏；两套主题的配色均满足 WCAG AA 对比度。
 *   **易于定制**：无需修改 HTML。只需编辑 `js/data.js` 文件即可添加或管理您的链接。
-*   **Font Awesome 图标**：使用 Font Awesome 提供丰富的高质量图标。
+*   **Font Awesome 图标**：使用 Font Awesome 提供丰富的高质量图标，并通过子资源完整性校验（SRI）保证未被篡改。
 
 ### 使用的技术
 
-*   **HTML5**
-*   **CSS3** (使用 CSS 变量，方便主题定制)
-*   **原生 JavaScript** (无需任何框架或库)
-*   **Google Fonts** (Inter 字体)
-*   **Font Awesome**
+*   **HTML5**（语义化地标、`<template>`、`<search>`、`hidden`）
+*   **现代 CSS**（`@layer`、原生嵌套、`oklch()` + `light-dark()`、容器查询与容器查询单位、scroll-state 查询、`@starting-style`、`:has()`、`:target-current`、`text-wrap`）
+*   **原生 JavaScript**（无需任何框架或库 —— `<template>` 克隆、`DocumentFragment`、`ResizeObserver`、`IntersectionObserver`、原生 `scrollend`）
+*   **Google Fonts**（Inter 字体）
+*   **Font Awesome**（固定版本 + SRI）
+*   **Web App Manifest + SVG favicon**
 
 ### 项目结构
 
